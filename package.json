@@ -1,0 +1,12 @@
+{
+  "name": "workhub-app",
+  "version": "1.0.0",
+  "description": "WorkHub - Team Workspace Management Platform",
+  "scripts": {
+    "start": "serve .",
+    "build": "echo 'No build needed - static HTML'"
+  },
+  "keywords": ["workspace", "pos", "time-tracking", "marketing"],
+  "author": "",
+  "license": "MIT"
+}

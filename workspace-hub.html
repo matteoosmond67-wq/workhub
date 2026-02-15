@@ -1,0 +1,3281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkHub - Team Workspace</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #FF6B35;
+      --primary-dark: #E85A2A;
+      --secondary: #004E89;
+      --accent: #FFD23F;
+      --bg-dark: #0A0E27;
+      --bg-darker: #050812;
+      --surface: #151B3B;
+      --surface-hover: #1D2548;
+      --text: #E8ECF5;
+      --text-muted: #8B92B2;
+      --border: #2A3354;
+      --success: #06D6A0;
+      --error: #EF476F;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg-darker);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Background Effects */
+    .bg-gradient {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 20%, rgba(255, 107, 53, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(0, 78, 137, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(255, 210, 63, 0.08) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Login Page */
+    .login-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .login-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 3rem;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      animation: slideUp 0.6s ease-out;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .login-subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 0.9rem 1.1rem;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 1rem;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: 'Syne', sans-serif;
+      letter-spacing: 0.02em;
+      box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: var(--surface-hover);
+      box-shadow: none;
+    }
+
+    .btn-secondary:hover {
+      background: var(--border);
+      box-shadow: none;
+    }
+
+    .toggle-auth {
+      text-align: center;
+      margin-top: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .toggle-link {
+      color: var(--primary);
+      cursor: pointer;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .toggle-link:hover {
+      text-decoration: underline;
+    }
+
+    /* 2FA Setup */
+    .twofa-container {
+      text-align: center;
+    }
+
+    .qr-code {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 16px;
+      margin: 1.5rem auto;
+      display: inline-block;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .secret-code {
+      background: var(--bg-dark);
+      padding: 1rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9rem;
+      word-break: break-all;
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+
+    .code-input-group {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+      margin: 1.5rem 0;
+    }
+
+    .code-digit {
+      width: 50px;
+      height: 60px;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-family: 'Syne', sans-serif;
+      background: var(--bg-dark);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+    }
+
+    .code-digit:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+    }
+
+    .error-message {
+      background: rgba(239, 71, 111, 0.1);
+      border: 1px solid var(--error);
+      color: var(--error);
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      animation: shake 0.3s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .success-message {
+      background: rgba(6, 214, 160, 0.1);
+      border: 1px solid var(--success);
+      color: var(--success);
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+
+    /* Main Dashboard */
+    .dashboard {
+      display: flex;
+      height: 100vh;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .sidebar-header {
+      padding: 2rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.02em;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 1.5rem 0;
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      padding: 0.9rem 1.5rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 0.95rem;
+      border-left: 3px solid transparent;
+    }
+
+    .nav-item:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: rgba(255, 107, 53, 0.1);
+      color: var(--primary);
+      border-left-color: var(--primary);
+    }
+
+    .nav-icon {
+      font-size: 1.2rem;
+    }
+
+    .sidebar-footer {
+      padding: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+    }
+
+    .user-details {
+      flex: 1;
+    }
+
+    .user-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .user-role {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .logout-btn {
+      width: 100%;
+      padding: 0.75rem;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 0.9rem;
+    }
+
+    .logout-btn:hover {
+      background: var(--error);
+      border-color: var(--error);
+      color: white;
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      overflow-y: auto;
+      background: var(--bg-dark);
+    }
+
+    .content-header {
+      padding: 2rem 2.5rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .content-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .content-subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .content-body {
+      padding: 2.5rem;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .card:hover {
+      border-color: var(--primary);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    /* Time Tracker */
+    .timer-display {
+      text-align: center;
+      padding: 2rem;
+      background: linear-gradient(135deg, rgba(255, 107, 53, 0.1), rgba(255, 210, 63, 0.1));
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+    }
+
+    .timer-time {
+      font-family: 'Syne', sans-serif;
+      font-size: 4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+      text-shadow: 0 2px 8px rgba(255, 107, 53, 0.3);
+    }
+
+    .timer-status {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 600;
+    }
+
+    .timer-controls {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .timer-btn {
+      flex: 1;
+      padding: 1rem;
+      border-radius: 12px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+    }
+
+    .timer-btn.start {
+      background: var(--success);
+      color: white;
+    }
+
+    .timer-btn.stop {
+      background: var(--error);
+      color: white;
+    }
+
+    .timer-btn.reset {
+      background: var(--surface-hover);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .timer-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .time-entries {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .time-entry {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem;
+      background: var(--bg-dark);
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+      border: 1px solid var(--border);
+    }
+
+    .time-entry-details {
+      flex: 1;
+    }
+
+    .time-entry-date {
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .time-entry-duration {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .time-entry-hours {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Marketing Planner */
+    .campaign-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .campaign-card {
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .campaign-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .campaign-status {
+      display: inline-block;
+      padding: 0.4rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+    }
+
+    .campaign-status.active {
+      background: rgba(6, 214, 160, 0.2);
+      color: var(--success);
+    }
+
+    .campaign-status.planned {
+      background: rgba(255, 210, 63, 0.2);
+      color: var(--accent);
+    }
+
+    .campaign-status.completed {
+      background: rgba(139, 146, 178, 0.2);
+      color: var(--text-muted);
+    }
+
+    .campaign-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .campaign-date {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .campaign-metrics {
+      display: flex;
+      gap: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .metric {
+      flex: 1;
+    }
+
+    .metric-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.25rem;
+    }
+
+    .metric-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .add-campaign-btn {
+      width: 100%;
+      padding: 1.5rem;
+      border: 2px dashed var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .add-campaign-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(255, 107, 53, 0.05);
+    }
+
+    /* Calendar */
+    .calendar-container {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+    }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .calendar-month {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .calendar-nav {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .calendar-nav-btn {
+      padding: 0.5rem 1rem;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: 600;
+    }
+
+    .calendar-nav-btn:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.5rem;
+    }
+
+    .calendar-day-header {
+      text-align: center;
+      padding: 0.75rem;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .calendar-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: 600;
+      position: relative;
+    }
+
+    .calendar-day:hover {
+      background: var(--surface-hover);
+      border-color: var(--primary);
+    }
+
+    .calendar-day.today {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .calendar-day.has-event::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      width: 4px;
+      height: 4px;
+      background: var(--accent);
+      border-radius: 50%;
+    }
+
+    .calendar-day.other-month {
+      opacity: 0.3;
+    }
+
+    /* Calendar Events */
+    .calendar-events-section {
+      margin-top: 2rem;
+    }
+
+    .event-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .event-item {
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 1.25rem;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .event-item:hover {
+      border-left-color: var(--accent);
+      transform: translateX(4px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .event-item.meeting {
+      border-left-color: var(--secondary);
+    }
+
+    .event-item.deadline {
+      border-left-color: var(--error);
+    }
+
+    .event-item.milestone {
+      border-left-color: var(--success);
+    }
+
+    .event-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 0.75rem;
+    }
+
+    .event-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .event-type-badge {
+      padding: 0.3rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .event-type-badge.meeting {
+      background: rgba(0, 78, 137, 0.2);
+      color: var(--secondary);
+    }
+
+    .event-type-badge.deadline {
+      background: rgba(239, 71, 111, 0.2);
+      color: var(--error);
+    }
+
+    .event-type-badge.milestone {
+      background: rgba(6, 214, 160, 0.2);
+      color: var(--success);
+    }
+
+    .event-time {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .event-description {
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 0.95rem;
+    }
+
+    .add-event-btn {
+      width: 100%;
+      padding: 1.25rem;
+      border: 2px dashed var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 600;
+      font-size: 1rem;
+      margin-top: 1rem;
+    }
+
+    .add-event-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(255, 107, 53, 0.05);
+    }
+
+    /* Marketing Strategies */
+    .strategy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .strategy-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .strategy-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+    }
+
+    .strategy-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .strategy-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .strategy-icon {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+    }
+
+    .strategy-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.01em;
+    }
+
+    .strategy-description {
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 1.25rem;
+      font-size: 0.95rem;
+    }
+
+    .strategy-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .strategy-metric {
+      text-align: center;
+    }
+
+    .strategy-metric-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+    }
+
+    .strategy-metric-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .strategy-section {
+      margin-bottom: 3rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .section-icon {
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .tactics-list {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+    }
+
+    .tactic-item {
+      display: flex;
+      gap: 1rem;
+      padding: 1.25rem;
+      background: var(--bg-dark);
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      border-left: 3px solid var(--primary);
+      transition: all 0.3s ease;
+    }
+
+    .tactic-item:hover {
+      transform: translateX(4px);
+      border-left-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .tactic-number {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .tactic-content {
+      flex: 1;
+    }
+
+    .tactic-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .tactic-description {
+      color: var(--text-muted);
+      line-height: 1.6;
+      font-size: 0.9rem;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .kpi-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+
+    .kpi-label {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Point of Sale */
+    .pos-container {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 2rem;
+      height: calc(100vh - 200px);
+    }
+
+    .pos-main {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .pos-form {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-row.full {
+      grid-template-columns: 1fr;
+    }
+
+    .payment-methods {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .payment-method {
+      padding: 1rem;
+      background: var(--bg-dark);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .payment-method:hover {
+      border-color: var(--primary);
+      background: var(--surface-hover);
+    }
+
+    .payment-method.selected {
+      border-color: var(--primary);
+      background: rgba(255, 107, 53, 0.15);
+      color: var(--primary);
+    }
+
+    .account-selector {
+      background: var(--bg-dark);
+      padding: 1.5rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+
+    .account-selector-title {
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .account-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .account-option {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .account-option:hover {
+      border-color: var(--primary);
+    }
+
+    .account-option.selected {
+      border-color: var(--primary);
+      background: rgba(255, 107, 53, 0.1);
+    }
+
+    .account-radio {
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .account-option.selected .account-radio {
+      border-color: var(--primary);
+      background: var(--primary);
+    }
+
+    .account-option.selected .account-radio::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: white;
+      border-radius: 50%;
+    }
+
+    .account-name {
+      font-weight: 600;
+    }
+
+    .pos-sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cart-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.01em;
+    }
+
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      margin-bottom: 1.5rem;
+    }
+
+    .cart-item {
+      background: var(--bg-dark);
+      padding: 1rem;
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+      border: 1px solid var(--border);
+    }
+
+    .cart-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 0.5rem;
+    }
+
+    .cart-item-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .cart-item-price {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 1.1rem;
+    }
+
+    .cart-item-details {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .cart-item-meta {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .cart-summary {
+      border-top: 2px solid var(--border);
+      padding-top: 1.5rem;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+    }
+
+    .summary-row.total {
+      font-size: 1.3rem;
+      font-weight: 700;
+      font-family: 'Syne', sans-serif;
+      color: var(--primary);
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 2px solid var(--border);
+    }
+
+    .complete-sale-btn {
+      width: 100%;
+      padding: 1.25rem;
+      background: linear-gradient(135deg, var(--success), #04B385);
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: 'Syne', sans-serif;
+      margin-top: 1rem;
+      box-shadow: 0 4px 12px rgba(6, 214, 160, 0.3);
+    }
+
+    .complete-sale-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(6, 214, 160, 0.4);
+    }
+
+    .complete-sale-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .clear-cart-btn {
+      width: 100%;
+      padding: 0.9rem;
+      background: var(--surface-hover);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-top: 0.5rem;
+    }
+
+    .clear-cart-btn:hover {
+      background: var(--error);
+      border-color: var(--error);
+      color: white;
+    }
+
+    .empty-cart {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 3rem 1rem;
+      font-size: 0.9rem;
+    }
+
+    .transactions-list {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .transaction-item {
+      background: var(--bg-dark);
+      padding: 1rem;
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+      border-left: 3px solid var(--success);
+      transition: all 0.2s ease;
+    }
+
+    .transaction-item:hover {
+      transform: translateX(4px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .transaction-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .transaction-id {
+      font-family: 'Courier New', monospace;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .transaction-amount {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      color: var(--success);
+      font-size: 1.2rem;
+    }
+
+    .transaction-details {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .transaction-detail {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    /* Quick Nav Switcher */
+    .quick-nav {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 1000;
+    }
+
+    .quick-nav-toggle {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border: none;
+      border-radius: 50%;
+      color: white;
+      font-size: 1.5rem;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(255, 107, 53, 0.4);
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .quick-nav-toggle:hover {
+      transform: scale(1.1) rotate(90deg);
+      box-shadow: 0 12px 32px rgba(255, 107, 53, 0.6);
+    }
+
+    .quick-nav-menu {
+      position: absolute;
+      bottom: 80px;
+      right: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 0.75rem;
+      min-width: 200px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      animation: slideUp 0.3s ease;
+      display: none;
+    }
+
+    .quick-nav-menu.open {
+      display: block;
+    }
+
+    .quick-nav-item {
+      padding: 0.9rem 1rem;
+      cursor: pointer;
+      border-radius: 10px;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .quick-nav-item:hover {
+      background: var(--surface-hover);
+      color: var(--primary);
+    }
+
+    .quick-nav-item.active {
+      background: rgba(255, 107, 53, 0.15);
+      color: var(--primary);
+    }
+
+    /* Team Chat */
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      height: 600px;
+      background: var(--surface);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .chat-message {
+      display: flex;
+      gap: 0.75rem;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .chat-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--secondary), var(--primary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .chat-content {
+      flex: 1;
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .chat-author {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .chat-time {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .chat-text {
+      background: var(--bg-dark);
+      padding: 0.75rem 1rem;
+      border-radius: 0 12px 12px 12px;
+      border: 1px solid var(--border);
+      line-height: 1.5;
+    }
+
+    .chat-input-container {
+      padding: 1.5rem;
+      border-top: 1px solid var(--border);
+      background: var(--bg-dark);
+    }
+
+    .chat-input-wrapper {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 0.9rem 1.1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 0.95rem;
+      resize: none;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .chat-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .chat-send-btn {
+      padding: 0.9rem 1.5rem;
+      background: var(--primary);
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: 'Syne', sans-serif;
+    }
+
+    .chat-send-btn:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-dark);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--primary);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        left: -280px;
+        z-index: 100;
+        transition: left 0.3s ease;
+      }
+
+      .sidebar.mobile-open {
+        left: 0;
+      }
+
+      .campaign-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .timer-time {
+        font-size: 3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // Admin password for creating accounts
+    const ADMIN_PASSWORD = 'admin123'; // Change this to your secure password
+
+    // Simulated 2FA Secret Generation
+    const generateSecret = () => {
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+      let secret = '';
+      for (let i = 0; i < 32; i++) {
+        secret += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return secret;
+    };
+
+    // TOTP (Time-based One-Time Password) Implementation
+    const base32Decode = (base32) => {
+      const base32chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+      let bits = '';
+      let hex = '';
+
+      base32 = base32.replace(/=+$/, '');
+
+      for (let i = 0; i < base32.length; i++) {
+        const val = base32chars.indexOf(base32.charAt(i).toUpperCase());
+        if (val === -1) throw new Error('Invalid base32 character');
+        bits += val.toString(2).padStart(5, '0');
+      }
+
+      for (let i = 0; i + 8 <= bits.length; i += 8) {
+        const chunk = bits.substr(i, 8);
+        hex += parseInt(chunk, 2).toString(16).padStart(2, '0');
+      }
+
+      return hex;
+    };
+
+    const hmacSha1 = async (key, message) => {
+      const keyBuffer = new Uint8Array(key.match(/.{2}/g).map(byte => parseInt(byte, 16)));
+      const messageBuffer = new Uint8Array(8);
+      for (let i = 7; i >= 0; i--) {
+        messageBuffer[i] = message & 0xff;
+        message = message >> 8;
+      }
+
+      const cryptoKey = await crypto.subtle.importKey(
+        'raw',
+        keyBuffer,
+        { name: 'HMAC', hash: 'SHA-1' },
+        false,
+        ['sign']
+      );
+
+      const signature = await crypto.subtle.sign('HMAC', cryptoKey, messageBuffer);
+      return Array.from(new Uint8Array(signature))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+    };
+
+    const generateTOTP = async (secret, timeStep = 30, digits = 6) => {
+      const epoch = Math.floor(Date.now() / 1000);
+      const time = Math.floor(epoch / timeStep);
+      
+      const key = base32Decode(secret);
+      const hmac = await hmacSha1(key, time);
+      
+      const offset = parseInt(hmac.substring(hmac.length - 1), 16);
+      const otp = (parseInt(hmac.substr(offset * 2, 8), 16) & 0x7fffffff) + '';
+      
+      return otp.substr(otp.length - digits, digits).padStart(digits, '0');
+    };
+
+    const verifyTOTP = async (secret, code) => {
+      if (code.length !== 6 || !/^\d+$/.test(code)) {
+        return false;
+      }
+
+      try {
+        // Check current time window
+        const currentCode = await generateTOTP(secret);
+        if (currentCode === code) return true;
+
+        // Check one time window before (to account for clock drift)
+        const epoch = Math.floor(Date.now() / 1000);
+        const prevTime = Math.floor(epoch / 30) - 1;
+        const key = base32Decode(secret);
+        const hmac = await hmacSha1(key, prevTime);
+        const offset = parseInt(hmac.substring(hmac.length - 1), 16);
+        const otp = (parseInt(hmac.substr(offset * 2, 8), 16) & 0x7fffffff) + '';
+        const prevCode = otp.substr(otp.length - 6, 6).padStart(6, '0');
+        if (prevCode === code) return true;
+
+        // Check one time window after (to account for clock drift)
+        const nextTime = Math.floor(epoch / 30) + 1;
+        const hmac2 = await hmacSha1(key, nextTime);
+        const offset2 = parseInt(hmac2.substring(hmac2.length - 1), 16);
+        const otp2 = (parseInt(hmac2.substr(offset2 * 2, 8), 16) & 0x7fffffff) + '';
+        const nextCode = otp2.substr(otp2.length - 6, 6).padStart(6, '0');
+        if (nextCode === code) return true;
+
+        return false;
+      } catch (error) {
+        console.error('TOTP verification error:', error);
+        return false;
+      }
+    };
+
+    function App() {
+      const [authState, setAuthState] = useState('login'); // login, admin, authenticated
+      const [username, setUsername] = useState('');
+      const [password, setPassword] = useState('');
+      const [error, setError] = useState('');
+      const [success, setSuccess] = useState('');
+      const [twoFASecret, setTwoFASecret] = useState('');
+      const [twoFACode, setTwoFACode] = useState(['', '', '', '', '', '']);
+      const [currentUser, setCurrentUser] = useState(null);
+      const [activeTab, setActiveTab] = useState('timetracker');
+      
+      // Admin states
+      const [adminPassword, setAdminPassword] = useState('');
+      const [showAdmin, setShowAdmin] = useState(false);
+
+      // Load users from localStorage
+      useEffect(() => {
+        const stored = localStorage.getItem('workhub_users');
+        if (!stored) {
+          localStorage.setItem('workhub_users', JSON.stringify([]));
+        }
+        
+        const session = localStorage.getItem('workhub_session');
+        if (session) {
+          const user = JSON.parse(session);
+          setCurrentUser(user);
+          setAuthState('authenticated');
+        }
+      }, []);
+
+      const handleAdminAccess = () => {
+        if (adminPassword !== ADMIN_PASSWORD) {
+          setError('Invalid admin password');
+          return;
+        }
+        setShowAdmin(true);
+        setError('');
+        setAdminPassword('');
+      };
+
+      const handleCreateAccount = () => {
+        setError('');
+        setSuccess('');
+
+        if (!username || !password) {
+          setError('Please fill in all fields');
+          return;
+        }
+
+        if (password.length < 6) {
+          setError('Password must be at least 6 characters');
+          return;
+        }
+
+        const users = JSON.parse(localStorage.getItem('workhub_users') || '[]');
+        
+        if (users.find(u => u.username === username)) {
+          setError('Username already exists');
+          return;
+        }
+
+        const secret = generateSecret();
+        users.push({
+          username,
+          password,
+          twoFASecret: secret,
+          createdAt: new Date().toISOString()
+        });
+        localStorage.setItem('workhub_users', JSON.stringify(users));
+
+        setSuccess(`Account created for ${username}! 2FA Secret: ${secret}`);
+        setUsername('');
+        setPassword('');
+      };
+
+      const handleDeleteAccount = (usernameToDelete) => {
+        const users = JSON.parse(localStorage.getItem('workhub_users') || '[]');
+        const filtered = users.filter(u => u.username !== usernameToDelete);
+        localStorage.setItem('workhub_users', JSON.stringify(filtered));
+        setSuccess(`Account ${usernameToDelete} deleted successfully`);
+      };
+
+      const handleLogin = () => {
+        setError('');
+        
+        if (!username || !password) {
+          setError('Please fill in all fields');
+          return;
+        }
+
+        const users = JSON.parse(localStorage.getItem('workhub_users') || '[]');
+        const user = users.find(u => u.username === username && u.password === password);
+
+        if (!user) {
+          setError('Invalid username or password');
+          return;
+        }
+
+        setTwoFASecret(user.twoFASecret);
+        setAuthState('verify2fa');
+      };
+
+      const handleVerify2FA = async () => {
+        const codeString = twoFACode.join('');
+        
+        const isValid = await verifyTOTP(twoFASecret, codeString);
+        if (!isValid) {
+          setError('Invalid authentication code');
+          return;
+        }
+
+        const user = { username };
+        localStorage.setItem('workhub_session', JSON.stringify(user));
+        setCurrentUser(user);
+        setAuthState('authenticated');
+        setError('');
+        setTwoFACode(['', '', '', '', '', '']);
+      };
+
+      const handleLogout = () => {
+        localStorage.removeItem('workhub_session');
+        setCurrentUser(null);
+        setAuthState('login');
+        setUsername('');
+        setPassword('');
+      };
+
+      const handle2FACodeChange = (index, value) => {
+        if (value.length > 1) return;
+        
+        const newCode = [...twoFACode];
+        newCode[index] = value;
+        setTwoFACode(newCode);
+
+        // Auto-focus next input
+        if (value && index < 5) {
+          const nextInput = document.querySelector(`input[name="code-${index + 1}"]`);
+          if (nextInput) nextInput.focus();
+        }
+      };
+
+      if (authState === 'authenticated') {
+        return (
+          <div className="app-container">
+            <div className="bg-gradient"></div>
+            <Dashboard 
+              user={currentUser} 
+              activeTab={activeTab}
+              setActiveTab={setActiveTab}
+              onLogout={handleLogout}
+            />
+          </div>
+        );
+      }
+
+      return (
+        <div className="app-container">
+          <div className="bg-gradient"></div>
+          <div className="login-container">
+            <div className="login-box">
+              {authState === 'login' && (
+                <>
+                  <div className="login-header">
+                    <h1 className="logo">WorkHub</h1>
+                    <p className="login-subtitle">Sign in to your workspace</p>
+                  </div>
+
+                  {error && <div className="error-message">{error}</div>}
+                  {success && <div className="success-message">{success}</div>}
+
+                  <form onSubmit={(e) => { e.preventDefault(); handleLogin(); }}>
+                    <div className="form-group">
+                      <label className="form-label">Username</label>
+                      <input
+                        type="text"
+                        className="form-input"
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
+                        placeholder="Enter your username"
+                      />
+                    </div>
+
+                    <div className="form-group">
+                      <label className="form-label">Password</label>
+                      <input
+                        type="password"
+                        className="form-input"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Enter your password"
+                      />
+                    </div>
+
+                    <button type="submit" className="btn">Sign In</button>
+                  </form>
+
+                  <div className="toggle-auth">
+                    <span className="toggle-link" onClick={() => setAuthState('admin')}>
+                      Admin Panel
+                    </span>
+                  </div>
+                </>
+              )}
+
+              {authState === 'admin' && (
+                <>
+                  <div className="login-header">
+                    <h1 className="logo">Admin Panel</h1>
+                    <p className="login-subtitle">Manage user accounts</p>
+                  </div>
+
+                  {error && <div className="error-message">{error}</div>}
+                  {success && <div className="success-message">{success}</div>}
+
+                  {!showAdmin ? (
+                    <form onSubmit={(e) => { e.preventDefault(); handleAdminAccess(); }}>
+                      <div className="form-group">
+                        <label className="form-label">Admin Password</label>
+                        <input
+                          type="password"
+                          className="form-input"
+                          value={adminPassword}
+                          onChange={(e) => setAdminPassword(e.target.value)}
+                          placeholder="Enter admin password"
+                        />
+                      </div>
+                      <button type="submit" className="btn">Access Admin Panel</button>
+                      
+                      <div className="toggle-auth">
+                        <span className="toggle-link" onClick={() => {
+                          setAuthState('login');
+                          setError('');
+                          setAdminPassword('');
+                        }}>
+                          Back to Login
+                        </span>
+                      </div>
+                    </form>
+                  ) : (
+                    <AdminPanel 
+                      username={username}
+                      setUsername={setUsername}
+                      password={password}
+                      setPassword={setPassword}
+                      error={error}
+                      success={success}
+                      onCreateAccount={handleCreateAccount}
+                      onDeleteAccount={handleDeleteAccount}
+                      onBack={() => {
+                        setShowAdmin(false);
+                        setAuthState('login');
+                        setError('');
+                        setSuccess('');
+                      }}
+                    />
+                  )}
+                </>
+              )}
+
+              {authState === 'verify2fa' && (
+                <div className="twofa-container">
+                  <div className="login-header">
+                    <h1 className="logo">Two-Factor Authentication</h1>
+                    <p className="login-subtitle">Enter the code from your authenticator app</p>
+                  </div>
+
+                  {error && <div className="error-message">{error}</div>}
+
+                  <div className="code-input-group">
+                    {[0, 1, 2, 3, 4, 5].map((index) => (
+                      <input
+                        key={index}
+                        type="text"
+                        name={`code-${index}`}
+                        className="code-digit"
+                        maxLength="1"
+                        value={twoFACode[index]}
+                        onChange={(e) => handle2FACodeChange(index, e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Backspace' && !twoFACode[index] && index > 0) {
+                            const prevInput = document.querySelector(`input[name="code-${index - 1}"]`);
+                            if (prevInput) prevInput.focus();
+                          }
+                        }}
+                      />
+                    ))}
+                  </div>
+
+                  <button 
+                    className="btn" 
+                    onClick={handleVerify2FA}
+                    style={{marginTop: '1.5rem'}}
+                  >
+                    Verify & Sign In
+                  </button>
+
+                  <button 
+                    className="btn btn-secondary" 
+                    onClick={() => {
+                      setAuthState('login');
+                      setTwoFACode(['', '', '', '', '', '']);
+                      setError('');
+                    }}
+                    style={{marginTop: '0.75rem'}}
+                  >
+                    Back to Login
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function AdminPanel({ username, setUsername, password, setPassword, error, success, onCreateAccount, onDeleteAccount, onBack }) {
+      const users = JSON.parse(localStorage.getItem('workhub_users') || '[]');
+
+      return (
+        <div style={{maxHeight: '500px', overflowY: 'auto'}}>
+          <div style={{marginBottom: '1.5rem'}}>
+            <h3 style={{fontSize: '1.1rem', fontWeight: '600', marginBottom: '1rem'}}>Create New Account</h3>
+            
+            <div className="form-group">
+              <label className="form-label">Username</label>
+              <input
+                type="text"
+                className="form-input"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="Enter username"
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Password</label>
+              <input
+                type="password"
+                className="form-input"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter password"
+              />
+            </div>
+
+            <button className="btn" onClick={onCreateAccount} style={{marginBottom: '1rem'}}>
+              Create Account
+            </button>
+          </div>
+
+          <div style={{borderTop: '1px solid var(--border)', paddingTop: '1.5rem', marginTop: '1.5rem'}}>
+            <h3 style={{fontSize: '1.1rem', fontWeight: '600', marginBottom: '1rem'}}>
+              Existing Accounts ({users.length})
+            </h3>
+            
+            {users.length === 0 ? (
+              <p style={{color: 'var(--text-muted)', fontSize: '0.9rem'}}>No accounts created yet.</p>
+            ) : (
+              <div style={{display: 'flex', flexDirection: 'column', gap: '0.75rem'}}>
+                {users.map((user, index) => (
+                  <div key={index} style={{
+                    background: 'var(--bg-dark)',
+                    padding: '1rem',
+                    borderRadius: '10px',
+                    border: '1px solid var(--border)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center'
+                  }}>
+                    <div>
+                      <div style={{fontWeight: '600', marginBottom: '0.25rem'}}>{user.username}</div>
+                      <div style={{fontSize: '0.75rem', color: 'var(--text-muted)', fontFamily: 'monospace'}}>
+                        2FA: {user.twoFASecret.substring(0, 8)}...
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => {
+                        if (confirm(`Delete account: ${user.username}?`)) {
+                          onDeleteAccount(user.username);
+                        }
+                      }}
+                      style={{
+                        padding: '0.5rem 1rem',
+                        background: 'var(--error)',
+                        border: 'none',
+                        borderRadius: '8px',
+                        color: 'white',
+                        cursor: 'pointer',
+                        fontSize: '0.85rem',
+                        fontWeight: '600'
+                      }}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <button className="btn btn-secondary" onClick={onBack} style={{marginTop: '1.5rem'}}>
+            Back to Login
+          </button>
+        </div>
+      );
+    }
+
+    function Dashboard({ user, activeTab, setActiveTab, onLogout }) {
+      const [quickNavOpen, setQuickNavOpen] = useState(false);
+
+      return (
+        <div className="dashboard">
+          <div className="sidebar">
+            <div className="sidebar-header">
+              <div className="sidebar-logo">WorkHub</div>
+            </div>
+
+            <nav className="sidebar-nav">
+              <div 
+                className={`nav-item ${activeTab === 'timetracker' ? 'active' : ''}`}
+                onClick={() => setActiveTab('timetracker')}
+              >
+                <span className="nav-icon">⏱️</span>
+                Time Tracker
+              </div>
+              <div 
+                className={`nav-item ${activeTab === 'pos' ? 'active' : ''}`}
+                onClick={() => setActiveTab('pos')}
+              >
+                <span className="nav-icon">💳</span>
+                Point of Sale
+              </div>
+              <div 
+                className={`nav-item ${activeTab === 'calendar' ? 'active' : ''}`}
+                onClick={() => setActiveTab('calendar')}
+              >
+                <span className="nav-icon">📅</span>
+                Calendar
+              </div>
+              <div 
+                className={`nav-item ${activeTab === 'marketing' ? 'active' : ''}`}
+                onClick={() => setActiveTab('marketing')}
+              >
+                <span className="nav-icon">📊</span>
+                Marketing Planner
+              </div>
+              <div 
+                className={`nav-item ${activeTab === 'strategies' ? 'active' : ''}`}
+                onClick={() => setActiveTab('strategies')}
+              >
+                <span className="nav-icon">🎯</span>
+                Marketing Strategies
+              </div>
+              <div 
+                className={`nav-item ${activeTab === 'chat' ? 'active' : ''}`}
+                onClick={() => setActiveTab('chat')}
+              >
+                <span className="nav-icon">💬</span>
+                Team Chat
+              </div>
+            </nav>
+
+            <div className="sidebar-footer">
+              <div className="user-info">
+                <div className="user-avatar">
+                  {user.username.charAt(0).toUpperCase()}
+                </div>
+                <div className="user-details">
+                  <div className="user-name">{user.username}</div>
+                  <div className="user-role">Team Member</div>
+                </div>
+              </div>
+              <button className="logout-btn" onClick={onLogout}>
+                Logout
+              </button>
+            </div>
+          </div>
+
+          <div className="main-content">
+            {activeTab === 'timetracker' && <TimeTracker />}
+            {activeTab === 'pos' && <PointOfSale />}
+            {activeTab === 'calendar' && <CalendarPage />}
+            {activeTab === 'marketing' && <MarketingPlanner />}
+            {activeTab === 'strategies' && <MarketingStrategies />}
+            {activeTab === 'chat' && <TeamChat user={user} />}
+          </div>
+
+          {/* Quick Navigation */}
+          <div className="quick-nav">
+            <div className={`quick-nav-menu ${quickNavOpen ? 'open' : ''}`}>
+              <div 
+                className={`quick-nav-item ${activeTab === 'timetracker' ? 'active' : ''}`}
+                onClick={() => { setActiveTab('timetracker'); setQuickNavOpen(false); }}
+              >
+                <span>⏱️</span> Time Tracker
+              </div>
+              <div 
+                className={`quick-nav-item ${activeTab === 'pos' ? 'active' : ''}`}
+                onClick={() => { setActiveTab('pos'); setQuickNavOpen(false); }}
+              >
+                <span>💳</span> Point of Sale
+              </div>
+              <div 
+                className={`quick-nav-item ${activeTab === 'calendar' ? 'active' : ''}`}
+                onClick={() => { setActiveTab('calendar'); setQuickNavOpen(false); }}
+              >
+                <span>📅</span> Calendar
+              </div>
+              <div 
+                className={`quick-nav-item ${activeTab === 'marketing' ? 'active' : ''}`}
+                onClick={() => { setActiveTab('marketing'); setQuickNavOpen(false); }}
+              >
+                <span>📊</span> Marketing
+              </div>
+              <div 
+                className={`quick-nav-item ${activeTab === 'strategies' ? 'active' : ''}`}
+                onClick={() => { setActiveTab('strategies'); setQuickNavOpen(false); }}
+              >
+                <span>🎯</span> Strategies
+              </div>
+              <div 
+                className={`quick-nav-item ${activeTab === 'chat' ? 'active' : ''}`}
+                onClick={() => { setActiveTab('chat'); setQuickNavOpen(false); }}
+              >
+                <span>💬</span> Team Chat
+              </div>
+            </div>
+            
+            <button 
+              className="quick-nav-toggle"
+              onClick={() => setQuickNavOpen(!quickNavOpen)}
+            >
+              ⚡
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    function PointOfSale() {
+      const [productName, setProductName] = useState('');
+      const [price, setPrice] = useState('');
+      const [sku, setSku] = useState('');
+      const [notes, setNotes] = useState('');
+      const [paymentMethod, setPaymentMethod] = useState('');
+      const [selectedAccount, setSelectedAccount] = useState('');
+      const [cart, setCart] = useState([]);
+      const [transactions, setTransactions] = useState([
+        {
+          id: 'TXN-001',
+          date: new Date(2026, 1, 14, 10, 30),
+          items: [{ name: 'Wireless Mouse', price: 29.99 }],
+          total: 29.99,
+          payment: 'Credit',
+          account: 'johndoe'
+        },
+        {
+          id: 'TXN-002',
+          date: new Date(2026, 1, 14, 11, 15),
+          items: [{ name: 'USB-C Cable', price: 15.99 }, { name: 'Phone Case', price: 24.99 }],
+          total: 40.98,
+          payment: 'Debit',
+          account: 'sarahchen'
+        }
+      ]);
+
+      // Get all users for commission selection
+      const users = JSON.parse(localStorage.getItem('workhub_users') || '[]');
+
+      const paymentMethods = ['Cash', 'Debit', 'Credit', 'Gift Card', 'Amex'];
+
+      const addToCart = () => {
+        if (!productName || !price || !paymentMethod || !selectedAccount) {
+          alert('Please fill in all required fields');
+          return;
+        }
+
+        const item = {
+          id: Date.now(),
+          name: productName,
+          price: parseFloat(price),
+          sku: sku || 'N/A',
+          notes: notes || '',
+          payment: paymentMethod,
+          account: selectedAccount
+        };
+
+        setCart([...cart, item]);
+        
+        // Clear form
+        setProductName('');
+        setPrice('');
+        setSku('');
+        setNotes('');
+      };
+
+      const removeFromCart = (id) => {
+        setCart(cart.filter(item => item.id !== id));
+      };
+
+      const clearCart = () => {
+        if (cart.length > 0 && confirm('Clear all items from cart?')) {
+          setCart([]);
+        }
+      };
+
+      const completeSale = () => {
+        if (cart.length === 0) return;
+
+        const total = cart.reduce((sum, item) => sum + item.price, 0);
+        const transaction = {
+          id: `TXN-${String(transactions.length + 3).padStart(3, '0')}`,
+          date: new Date(),
+          items: cart.map(item => ({ name: item.name, price: item.price })),
+          total: total,
+          payment: cart[0].payment,
+          account: cart[0].account
+        };
+
+        setTransactions([transaction, ...transactions]);
+        setCart([]);
+        setPaymentMethod('');
+        setSelectedAccount('');
+        
+        alert(`Sale completed! Total: $${total.toFixed(2)}`);
+      };
+
+      const cartTotal = cart.reduce((sum, item) => sum + item.price, 0);
+      const cartTax = cartTotal * 0.13; // 13% tax
+      const cartGrandTotal = cartTotal + cartTax;
+
+      return (
+        <>
+          <div className="content-header">
+            <h1 className="content-title">Point of Sale</h1>
+            <p className="content-subtitle">Process transactions and track sales</p>
+          </div>
+
+          <div className="content-body">
+            <div className="pos-container">
+              <div className="pos-main">
+                <div className="pos-form">
+                  <h3 className="card-title" style={{marginBottom: '1.5rem'}}>New Sale</h3>
+                  
+                  <div className="account-selector">
+                    <div className="account-selector-title">
+                      👤 Commission Account
+                    </div>
+                    <div className="account-options">
+                      {users.map((user, index) => (
+                        <div
+                          key={index}
+                          className={`account-option ${selectedAccount === user.username ? 'selected' : ''}`}
+                          onClick={() => setSelectedAccount(user.username)}
+                        >
+                          <div className="account-radio"></div>
+                          <div className="account-name">{user.username}</div>
+                        </div>
+                      ))}
+                      {users.length === 0 && (
+                        <div style={{color: 'var(--text-muted)', fontSize: '0.9rem', padding: '1rem'}}>
+                          No accounts available. Create accounts in Admin Panel.
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="form-row">
+                    <div className="form-group">
+                      <label className="form-label">Product Name *</label>
+                      <input
+                        type="text"
+                        className="form-input"
+                        value={productName}
+                        onChange={(e) => setProductName(e.target.value)}
+                        placeholder="Enter product name"
+                      />
+                    </div>
+
+                    <div className="form-group">
+                      <label className="form-label">Price *</label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        className="form-input"
+                        value={price}
+                        onChange={(e) => setPrice(e.target.value)}
+                        placeholder="0.00"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="form-row">
+                    <div className="form-group">
+                      <label className="form-label">SKU</label>
+                      <input
+                        type="text"
+                        className="form-input"
+                        value={sku}
+                        onChange={(e) => setSku(e.target.value)}
+                        placeholder="Product SKU"
+                      />
+                    </div>
+
+                    <div className="form-group">
+                      <label className="form-label">Payment Method *</label>
+                      <select
+                        className="form-input"
+                        value={paymentMethod}
+                        onChange={(e) => setPaymentMethod(e.target.value)}
+                      >
+                        <option value="">Select payment method</option>
+                        {paymentMethods.map((method, index) => (
+                          <option key={index} value={method}>{method}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="form-row full">
+                    <div className="form-group">
+                      <label className="form-label">Notes</label>
+                      <textarea
+                        className="form-input"
+                        value={notes}
+                        onChange={(e) => setNotes(e.target.value)}
+                        placeholder="Additional notes..."
+                        rows="3"
+                        style={{resize: 'vertical'}}
+                      />
+                    </div>
+                  </div>
+
+                  <button className="btn" onClick={addToCart}>
+                    Add to Cart
+                  </button>
+                </div>
+
+                <div className="card">
+                  <div className="card-header">
+                    <h3 className="card-title">Recent Transactions</h3>
+                  </div>
+                  
+                  <div className="transactions-list">
+                    {transactions.map((transaction) => (
+                      <div key={transaction.id} className="transaction-item">
+                        <div className="transaction-header">
+                          <span className="transaction-id">{transaction.id}</span>
+                          <span className="transaction-amount">${transaction.total.toFixed(2)}</span>
+                        </div>
+                        <div className="transaction-details">
+                          <span className="transaction-detail">
+                            📅 {transaction.date.toLocaleDateString()}
+                          </span>
+                          <span className="transaction-detail">
+                            🕐 {transaction.date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+                          </span>
+                          <span className="transaction-detail">
+                            💳 {transaction.payment}
+                          </span>
+                          <span className="transaction-detail">
+                            👤 {transaction.account}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="pos-sidebar">
+                <h3 className="cart-title">Current Cart</h3>
+                
+                <div className="cart-items">
+                  {cart.length === 0 ? (
+                    <div className="empty-cart">
+                      🛒<br/><br/>
+                      Cart is empty.<br/>
+                      Add items to begin a sale.
+                    </div>
+                  ) : (
+                    cart.map((item) => (
+                      <div key={item.id} className="cart-item">
+                        <div className="cart-item-header">
+                          <div className="cart-item-name">{item.name}</div>
+                          <div className="cart-item-price">${item.price.toFixed(2)}</div>
+                        </div>
+                        {item.sku !== 'N/A' && (
+                          <div className="cart-item-details">SKU: {item.sku}</div>
+                        )}
+                        {item.notes && (
+                          <div className="cart-item-details">{item.notes}</div>
+                        )}
+                        <div className="cart-item-meta">
+                          <span>💳 {item.payment}</span>
+                          <span>👤 {item.account}</span>
+                        </div>
+                        <button
+                          onClick={() => removeFromCart(item.id)}
+                          style={{
+                            marginTop: '0.5rem',
+                            padding: '0.4rem 0.8rem',
+                            background: 'var(--error)',
+                            border: 'none',
+                            borderRadius: '6px',
+                            color: 'white',
+                            fontSize: '0.8rem',
+                            cursor: 'pointer',
+                            fontWeight: '600'
+                          }}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {cart.length > 0 && (
+                  <>
+                    <div className="cart-summary">
+                      <div className="summary-row">
+                        <span>Subtotal:</span>
+                        <span>${cartTotal.toFixed(2)}</span>
+                      </div>
+                      <div className="summary-row">
+                        <span>Tax (13%):</span>
+                        <span>${cartTax.toFixed(2)}</span>
+                      </div>
+                      <div className="summary-row total">
+                        <span>Total:</span>
+                        <span>${cartGrandTotal.toFixed(2)}</span>
+                      </div>
+                    </div>
+
+                    <button className="complete-sale-btn" onClick={completeSale}>
+                      Complete Sale
+                    </button>
+                    <button className="clear-cart-btn" onClick={clearCart}>
+                      Clear Cart
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        </>
+      );
+    }
+
+    function TimeTracker() {
+      const [isRunning, setIsRunning] = useState(false);
+      const [elapsedTime, setElapsedTime] = useState(0);
+      const [entries, setEntries] = useState([
+        { date: 'Feb 14, 2026', duration: '2h 30m', hours: 2.5 },
+        { date: 'Feb 13, 2026', duration: '8h 15m', hours: 8.25 },
+        { date: 'Feb 12, 2026', duration: '7h 45m', hours: 7.75 },
+      ]);
+      const intervalRef = useRef(null);
+
+      useEffect(() => {
+        if (isRunning) {
+          intervalRef.current = setInterval(() => {
+            setElapsedTime(prev => prev + 1);
+          }, 1000);
+        } else {
+          if (intervalRef.current) {
+            clearInterval(intervalRef.current);
+          }
+        }
+
+        return () => {
+          if (intervalRef.current) {
+            clearInterval(intervalRef.current);
+          }
+        };
+      }, [isRunning]);
+
+      const formatTime = (seconds) => {
+        const hours = Math.floor(seconds / 3600);
+        const minutes = Math.floor((seconds % 3600) / 60);
+        const secs = seconds % 60;
+        return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      };
+
+      const handleStart = () => setIsRunning(true);
+      
+      const handleStop = () => {
+        setIsRunning(false);
+        if (elapsedTime > 0) {
+          const hours = (elapsedTime / 3600).toFixed(2);
+          const duration = formatTime(elapsedTime);
+          const newEntry = {
+            date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+            duration: duration.replace(/:/g, 'h ').replace(/h \d+$/, 'm'),
+            hours: parseFloat(hours)
+          };
+          setEntries([newEntry, ...entries]);
+        }
+      };
+
+      const handleReset = () => {
+        setIsRunning(false);
+        setElapsedTime(0);
+      };
+
+      const totalHours = entries.reduce((sum, entry) => sum + entry.hours, 0).toFixed(2);
+
+      return (
+        <>
+          <div className="content-header">
+            <h1 className="content-title">Time Tracker</h1>
+            <p className="content-subtitle">Track your working hours and productivity</p>
+          </div>
+
+          <div className="content-body">
+            <div className="card">
+              <div className="timer-display">
+                <div className="timer-time">{formatTime(elapsedTime)}</div>
+                <div className="timer-status">{isRunning ? 'RUNNING' : 'STOPPED'}</div>
+              </div>
+
+              <div className="timer-controls">
+                {!isRunning ? (
+                  <button className="timer-btn start" onClick={handleStart}>
+                    Start Timer
+                  </button>
+                ) : (
+                  <button className="timer-btn stop" onClick={handleStop}>
+                    Stop Timer
+                  </button>
+                )}
+                <button className="timer-btn reset" onClick={handleReset}>
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <div className="card">
+              <div className="card-header">
+                <h2 className="card-title">Time Entries</h2>
+                <div style={{color: 'var(--primary)', fontWeight: '700', fontSize: '1.2rem'}}>
+                  Total: {totalHours}h
+                </div>
+              </div>
+
+              <div className="time-entries">
+                {entries.map((entry, index) => (
+                  <div key={index} className="time-entry">
+                    <div className="time-entry-details">
+                      <div className="time-entry-date">{entry.date}</div>
+                      <div className="time-entry-duration">{entry.duration}</div>
+                    </div>
+                    <div className="time-entry-hours">{entry.hours}h</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </>
+      );
+    }
+
+    function MarketingPlanner() {
+      const [campaigns] = useState([
+        {
+          name: 'Spring Product Launch',
+          status: 'active',
+          date: 'Feb 15 - Mar 15, 2026',
+          budget: '$15k',
+          reach: '45k',
+          engagement: '8.2%'
+        },
+        {
+          name: 'Social Media Campaign',
+          status: 'planned',
+          date: 'Mar 1 - Mar 31, 2026',
+          budget: '$8k',
+          reach: '30k',
+          engagement: '6.5%'
+        },
+        {
+          name: 'Email Newsletter Series',
+          status: 'active',
+          date: 'Feb 1 - Feb 28, 2026',
+          budget: '$3k',
+          reach: '12k',
+          engagement: '12.8%'
+        },
+        {
+          name: 'Holiday Promotion 2025',
+          status: 'completed',
+          date: 'Dec 1 - Dec 31, 2025',
+          budget: '$25k',
+          reach: '85k',
+          engagement: '11.3%'
+        }
+      ]);
+
+      return (
+        <>
+          <div className="content-header">
+            <h1 className="content-title">Marketing Planner</h1>
+            <p className="content-subtitle">Plan and track your marketing campaigns</p>
+          </div>
+
+          <div className="content-body">
+            <div className="campaign-grid">
+              {campaigns.map((campaign, index) => (
+                <div key={index} className="campaign-card">
+                  <span className={`campaign-status ${campaign.status}`}>
+                    {campaign.status}
+                  </span>
+                  <h3 className="campaign-name">{campaign.name}</h3>
+                  <div className="campaign-date">📅 {campaign.date}</div>
+                  <div className="campaign-metrics">
+                    <div className="metric">
+                      <div className="metric-label">Budget</div>
+                      <div className="metric-value">{campaign.budget}</div>
+                    </div>
+                    <div className="metric">
+                      <div className="metric-label">Reach</div>
+                      <div className="metric-value">{campaign.reach}</div>
+                    </div>
+                    <div className="metric">
+                      <div className="metric-label">Engage</div>
+                      <div className="metric-value">{campaign.engagement}</div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              
+              <button className="add-campaign-btn">
+                + Add New Campaign
+              </button>
+            </div>
+          </div>
+        </>
+      );
+    }
+
+    function CalendarPage() {
+      const [currentDate, setCurrentDate] = useState(new Date(2026, 1, 14)); // Feb 14, 2026
+      const [events] = useState([
+        {
+          id: 1,
+          title: 'Q1 Strategy Review',
+          date: new Date(2026, 1, 14),
+          time: '10:00 AM - 11:30 AM',
+          type: 'meeting',
+          description: 'Quarterly review of marketing strategies and performance metrics with leadership team.'
+        },
+        {
+          id: 2,
+          title: 'Campaign Launch Deadline',
+          date: new Date(2026, 1, 18),
+          time: '5:00 PM',
+          type: 'deadline',
+          description: 'Final deadline for Spring Product Launch campaign materials and social media content.'
+        },
+        {
+          id: 3,
+          title: 'Client Presentation',
+          date: new Date(2026, 1, 20),
+          time: '2:00 PM - 3:30 PM',
+          type: 'meeting',
+          description: 'Present new brand identity concepts to key stakeholders and gather feedback.'
+        },
+        {
+          id: 4,
+          title: 'Website Redesign Milestone',
+          date: new Date(2026, 1, 22),
+          time: 'All Day',
+          type: 'milestone',
+          description: 'Complete Phase 1 of website redesign including homepage and product pages.'
+        },
+        {
+          id: 5,
+          title: 'Team Workshop',
+          date: new Date(2026, 1, 25),
+          time: '9:00 AM - 12:00 PM',
+          type: 'meeting',
+          description: 'Collaborative workshop on content strategy and SEO optimization techniques.'
+        },
+        {
+          id: 6,
+          title: 'Email Campaign Send',
+          date: new Date(2026, 1, 27),
+          time: '8:00 AM',
+          type: 'deadline',
+          description: 'Launch monthly newsletter to 50K+ subscribers with new product announcements.'
+        }
+      ]);
+
+      const getDaysInMonth = (date) => {
+        const year = date.getFullYear();
+        const month = date.getMonth();
+        const firstDay = new Date(year, month, 1);
+        const lastDay = new Date(year, month + 1, 0);
+        const daysInMonth = lastDay.getDate();
+        const startingDayOfWeek = firstDay.getDay();
+
+        const days = [];
+        
+        const prevMonthLastDay = new Date(year, month, 0).getDate();
+        for (let i = startingDayOfWeek - 1; i >= 0; i--) {
+          days.push({
+            day: prevMonthLastDay - i,
+            isCurrentMonth: false,
+            date: new Date(year, month - 1, prevMonthLastDay - i)
+          });
+        }
+
+        for (let i = 1; i <= daysInMonth; i++) {
+          days.push({
+            day: i,
+            isCurrentMonth: true,
+            date: new Date(year, month, i)
+          });
+        }
+
+        const remainingDays = 42 - days.length;
+        for (let i = 1; i <= remainingDays; i++) {
+          days.push({
+            day: i,
+            isCurrentMonth: false,
+            date: new Date(year, month + 1, i)
+          });
+        }
+
+        return days;
+      };
+
+      const hasEvent = (date) => {
+        return events.some(event => 
+          event.date.toDateString() === date.toDateString()
+        );
+      };
+
+      const isToday = (date) => {
+        const today = new Date(2026, 1, 14);
+        return date.toDateString() === today.toDateString();
+      };
+
+      const getEventsForDate = (date) => {
+        return events.filter(event => 
+          event.date.toDateString() === date.toDateString()
+        );
+      };
+
+      const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'];
+
+      const prevMonth = () => {
+        setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1));
+      };
+
+      const nextMonth = () => {
+        setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1));
+      };
+
+      const days = getDaysInMonth(currentDate);
+      const upcomingEvents = events
+        .filter(e => e.date >= new Date(2026, 1, 14))
+        .sort((a, b) => a.date - b.date)
+        .slice(0, 5);
+
+      return (
+        <>
+          <div className="content-header">
+            <h1 className="content-title">Calendar</h1>
+            <p className="content-subtitle">Manage your schedule and upcoming events</p>
+          </div>
+
+          <div className="content-body">
+            <div className="calendar-container">
+              <div className="calendar-header">
+                <div className="calendar-month">
+                  {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
+                </div>
+                <div className="calendar-nav">
+                  <button className="calendar-nav-btn" onClick={prevMonth}>← Prev</button>
+                  <button className="calendar-nav-btn" onClick={nextMonth}>Next →</button>
+                </div>
+              </div>
+
+              <div className="calendar-grid">
+                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
+                  <div key={day} className="calendar-day-header">{day}</div>
+                ))}
+                
+                {days.map((day, index) => (
+                  <div
+                    key={index}
+                    className={`calendar-day ${!day.isCurrentMonth ? 'other-month' : ''} ${isToday(day.date) ? 'today' : ''} ${hasEvent(day.date) ? 'has-event' : ''}`}
+                    title={getEventsForDate(day.date).map(e => e.title).join(', ')}
+                  >
+                    {day.day}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="calendar-events-section">
+              <div className="card">
+                <div className="card-header">
+                  <h2 className="card-title">Upcoming Events</h2>
+                </div>
+                
+                <div className="event-list">
+                  {upcomingEvents.map(event => (
+                    <div key={event.id} className={`event-item ${event.type}`}>
+                      <div className="event-header">
+                        <div>
+                          <div className="event-title">{event.title}</div>
+                          <div className="event-time">
+                            📅 {event.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                            {' • '}
+                            🕐 {event.time}
+                          </div>
+                        </div>
+                        <span className={`event-type-badge ${event.type}`}>
+                          {event.type}
+                        </span>
+                      </div>
+                      <div className="event-description">{event.description}</div>
+                    </div>
+                  ))}
+                </div>
+
+                <button className="add-event-btn">
+                  + Add New Event
+                </button>
+              </div>
+            </div>
+          </div>
+        </>
+      );
+    }
+
+    function MarketingStrategies() {
+      const strategies = [
+        {
+          icon: '🎯',
+          title: 'Content Marketing',
+          description: 'Create valuable, engaging content that attracts and retains your target audience while driving profitable customer action.',
+          roi: '300%',
+          engagement: '12.5%'
+        },
+        {
+          icon: '📱',
+          title: 'Social Media',
+          description: 'Build brand awareness and connect with customers through strategic social media presence across multiple platforms.',
+          roi: '250%',
+          engagement: '8.7%'
+        },
+        {
+          icon: '📧',
+          title: 'Email Marketing',
+          description: 'Nurture leads and maintain customer relationships through personalized, targeted email campaigns.',
+          roi: '420%',
+          engagement: '15.2%'
+        },
+        {
+          icon: '🔍',
+          title: 'SEO Strategy',
+          description: 'Improve organic search visibility and drive qualified traffic through comprehensive search engine optimization.',
+          roi: '380%',
+          engagement: '22.8%'
+        },
+        {
+          icon: '💰',
+          title: 'Paid Advertising',
+          description: 'Generate immediate results through targeted paid campaigns across search engines and social platforms.',
+          roi: '280%',
+          engagement: '6.3%'
+        },
+        {
+          icon: '🤝',
+          title: 'Influencer Partnerships',
+          description: 'Leverage industry influencers to expand reach and build credibility with new audience segments.',
+          roi: '320%',
+          engagement: '18.4%'
+        }
+      ];
+
+      const tactics = [
+        {
+          title: 'Define Clear Target Personas',
+          description: 'Create detailed buyer personas based on market research, customer data, and behavioral insights to guide all marketing efforts.'
+        },
+        {
+          title: 'Develop Integrated Campaigns',
+          description: 'Coordinate messaging across all channels to create cohesive customer experiences that reinforce brand positioning.'
+        },
+        {
+          title: 'Implement Marketing Automation',
+          description: 'Use automation tools to nurture leads, personalize communications, and streamline repetitive marketing tasks.'
+        },
+        {
+          title: 'Focus on Customer Retention',
+          description: 'Invest in retention strategies like loyalty programs, exclusive content, and personalized experiences for existing customers.'
+        },
+        {
+          title: 'Leverage Data Analytics',
+          description: 'Make data-driven decisions by tracking KPIs, analyzing customer behavior, and continuously optimizing campaigns.'
+        },
+        {
+          title: 'Create Video Content',
+          description: 'Produce engaging video content for social media, websites, and ads to capture attention and improve conversion rates.'
+        },
+        {
+          title: 'Optimize for Mobile',
+          description: 'Ensure all marketing materials, websites, and campaigns are mobile-friendly to reach users on any device.'
+        },
+        {
+          title: 'Build Strategic Partnerships',
+          description: 'Collaborate with complementary brands and businesses to expand reach and create mutually beneficial opportunities.'
+        }
+      ];
+
+      const kpis = [
+        { label: 'Conversion Rate', value: '3.8%' },
+        { label: 'Customer Lifetime Value', value: '$2.4K' },
+        { label: 'Cost Per Acquisition', value: '$45' },
+        { label: 'Monthly Traffic', value: '85K' },
+        { label: 'Email Open Rate', value: '24%' },
+        { label: 'Social Engagement', value: '12K' }
+      ];
+
+      return (
+        <>
+          <div className="content-header">
+            <h1 className="content-title">Marketing Strategies</h1>
+            <p className="content-subtitle">Comprehensive marketing approaches and tactics</p>
+          </div>
+
+          <div className="content-body">
+            <div className="strategy-section">
+              <div className="section-header">
+                <div className="section-icon">📈</div>
+                <h2 className="section-title">Core Marketing Strategies</h2>
+              </div>
+              
+              <div className="strategy-grid">
+                {strategies.map((strategy, index) => (
+                  <div key={index} className="strategy-card">
+                    <div className="strategy-icon">{strategy.icon}</div>
+                    <h3 className="strategy-title">{strategy.title}</h3>
+                    <p className="strategy-description">{strategy.description}</p>
+                    <div className="strategy-metrics">
+                      <div className="strategy-metric">
+                        <div className="strategy-metric-label">Avg ROI</div>
+                        <div className="strategy-metric-value">{strategy.roi}</div>
+                      </div>
+                      <div className="strategy-metric">
+                        <div className="strategy-metric-label">Engagement</div>
+                        <div className="strategy-metric-value">{strategy.engagement}</div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="strategy-section">
+              <div className="section-header">
+                <div className="section-icon">⚡</div>
+                <h2 className="section-title">Implementation Tactics</h2>
+              </div>
+              
+              <div className="tactics-list">
+                {tactics.map((tactic, index) => (
+                  <div key={index} className="tactic-item">
+                    <div className="tactic-number">{index + 1}</div>
+                    <div className="tactic-content">
+                      <div className="tactic-title">{tactic.title}</div>
+                      <div className="tactic-description">{tactic.description}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="strategy-section">
+              <div className="section-header">
+                <div className="section-icon">📊</div>
+                <h2 className="section-title">Key Performance Indicators</h2>
+              </div>
+              
+              <div className="kpi-grid">
+                {kpis.map((kpi, index) => (
+                  <div key={index} className="kpi-card">
+                    <div className="kpi-value">{kpi.value}</div>
+                    <div className="kpi-label">{kpi.label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </>
+      );
+    }
+
+    function TeamChat({ user }) {
+      const [messages, setMessages] = useState([
+        {
+          author: 'Sarah Chen',
+          time: '10:30 AM',
+          text: 'Good morning team! Don\'t forget our standup at 11.',
+          avatar: 'SC'
+        },
+        {
+          author: 'Mike Johnson',
+          time: '10:35 AM',
+          text: 'Thanks Sarah! I\'ll be there. Just finishing up the mockups.',
+          avatar: 'MJ'
+        },
+        {
+          author: 'Emma Davis',
+          time: '10:42 AM',
+          text: 'Can someone review the marketing campaign brief? I just shared it in the files.',
+          avatar: 'ED'
+        }
+      ]);
+      const [newMessage, setNewMessage] = useState('');
+      const messagesEndRef = useRef(null);
+
+      const scrollToBottom = () => {
+        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      };
+
+      useEffect(() => {
+        scrollToBottom();
+      }, [messages]);
+
+      const handleSend = () => {
+        if (!newMessage.trim()) return;
+
+        const now = new Date();
+        const time = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+        setMessages([...messages, {
+          author: user.username,
+          time: time,
+          text: newMessage,
+          avatar: user.username.substring(0, 2).toUpperCase()
+        }]);
+
+        setNewMessage('');
+      };
+
+      return (
+        <>
+          <div className="content-header">
+            <h1 className="content-title">Team Chat</h1>
+            <p className="content-subtitle">Collaborate with your team in real-time</p>
+          </div>
+
+          <div className="content-body">
+            <div className="chat-container">
+              <div className="chat-messages">
+                {messages.map((message, index) => (
+                  <div key={index} className="chat-message">
+                    <div className="chat-avatar">{message.avatar}</div>
+                    <div className="chat-content">
+                      <div className="chat-header">
+                        <span className="chat-author">{message.author}</span>
+                        <span className="chat-time">{message.time}</span>
+                      </div>
+                      <div className="chat-text">{message.text}</div>
+                    </div>
+                  </div>
+                ))}
+                <div ref={messagesEndRef} />
+              </div>
+
+              <div className="chat-input-container">
+                <div className="chat-input-wrapper">
+                  <textarea
+                    className="chat-input"
+                    placeholder="Type your message..."
+                    value={newMessage}
+                    onChange={(e) => setNewMessage(e.target.value)}
+                    onKeyPress={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        handleSend();
+                      }
+                    }}
+                    rows="1"
+                  />
+                  <button className="chat-send-btn" onClick={handleSend}>
+                    Send
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      );
+    }
+
+    ReactDOM.render(<App />, document.getElementById('root'));
+  </script>
+</body>
+</html>

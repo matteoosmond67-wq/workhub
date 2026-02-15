@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "name": "workhub",
+  "builds": [
+    {
+      "src": "workspace-hub.html",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "/workspace-hub.html"
+    }
+  ]
+}
